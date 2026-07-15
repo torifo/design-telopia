@@ -388,8 +388,17 @@ main, section, header, footer {
   min-height: 6rem;
   font-size: var(--fs-lg);
   line-height: 1.8;
+  /* flex で中央寄せしつつ、描画内容は単一ブロック子(.variation-card__flow)に入れる。
+     インライン内容を直接 flex コンテナに置くと各 kw / 地の文が個別の flex item になり
+     行が崩れるため（Playground の .stage / .stage-inner と同じ構造にそろえる）。 */
   display: flex;
   align-items: center;
+  overflow: hidden;
+}
+
+.variation-card__flow {
+  width: 100%;
+  min-width: 0;
   overflow-wrap: anywhere;
   word-break: normal;
   line-break: strict;

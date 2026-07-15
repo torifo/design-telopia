@@ -225,7 +225,7 @@
     // ② Playground ステージ ＋ ③ Variations ステージを描画対象として集約
     var pgStage = document.getElementById("pg-stage");
     var variationStages = document.querySelectorAll(
-      "#variations-grid .variation-card__stage"
+      "#variations-grid .variation-card__flow"
     );
 
     var targets = [];
