@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>motion.css 確認 — telopia</title>
+<link rel="stylesheet" href="../css/motion.css" />
+<style>
+  body {
+    font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #111;
+    color: #f2f2f2;
+    padding: 2rem;
+    line-height: 1.8;
+  }
+  h1 {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    color: #aaa;
+    font-weight: 400;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #333;
+  }
+  .label {
+    width: 8em;
+    flex: none;
+    color: #888;
+    font-size: 0.85rem;
+  }
+  .kw {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #ff5b8f;
+  }
+</style>
+</head>
+<body>
+<h1>motion.css — 8モーション確認（.kw[data-motion] &gt; .ch, --i stagger）</h1>
+
+<div class="row">
+  <span class="label">bounce / 跳ねる</span>
+  <span class="kw" data-motion="bounce"
+    ><span class="ch" style="--i:0">跳</span><span class="ch" style="--i:1">ね</span><span class="ch" style="--i:2">る</span></span
+  >
+</div>
+
+<div class="row">
+  <span class="label">drift / 流れる</span>
+  <span class="kw" data-motion="drift"
+    ><span class="ch" style="--i:0">流</span><span class="ch" style="--i:1">れ</span><span class="ch" style="--i:2">る</span></span
+  >
+</div>
+
+<div class="row">
+  <span class="label">shake / 震える</span>
+  <span class="kw" data-motion="shake"
+    ><span class="ch" style="--i:0">震</span><span class="ch" style="--i:1">え</span><span class="ch" style="--i:2">る</span></span
+  >
+</div>
+
+<div class="row">
+  <span class="label">pop / 弾ける</span>
+  <span class="kw" data-motion="pop"
+    ><span class="ch" style="--i:0">弾</span><span class="ch" style="--i:1">け</span><span class="ch" style="--i:2">る</span></span
+  >
+</div>
+
+<div class="row">
+  <span class="label">melt / 溶ける</span>
+  <span class="kw" data-motion="melt"
+    ><span class="ch" style="--i:0">溶</span><span class="ch" style="--i:1">け</span><span class="ch" style="--i:2">る</span></span
+  >
+</div>
+
+<div class="row">
+  <span class="label">glow / 光る</span>
+  <span class="kw" data-motion="glow"
+    ><span class="ch" style="--i:0">光</span><span class="ch" style="--i:1">る</span></span
+  >
+</div>
+
+<div class="row">
+  <span class="label">spin / 回る</span>
+  <span class="kw" data-motion="spin"
+    ><span class="ch" style="--i:0">回</span><span class="ch" style="--i:1">る</span></span
+  >
+</div>
+
+<div class="row">
+  <span class="label">rise / 昇る</span>
+  <span class="kw" data-motion="rise"
+    ><span class="ch" style="--i:0">昇</span><span class="ch" style="--i:1">る</span></span
+  >
+</div>
+
+</body>
+</html>

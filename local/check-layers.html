@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>layers.css 確認 — telopia</title>
+<link rel="stylesheet" href="../css/fonts.css" />
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/motion.css" />
+<link rel="stylesheet" href="../css/layers.css" />
+<style>
+  body {
+    background: #111;
+    color: #f2f2f2;
+    font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+    padding: 2rem;
+    line-height: 1.8;
+  }
+  h1 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: #aaa;
+    font-weight: 400;
+  }
+  .controls {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    background: #1b1b1b;
+    border: 1px solid #333;
+    border-radius: 8px;
+  }
+  .controls label {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 0.9rem;
+    color: #ccc;
+  }
+  #demo .stage {
+    background: #1b1b1b;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 2rem;
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+  }
+  .state {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+<h1>layers.css — 4トグル手動確認（16組合せ）</h1>
+
+<div class="controls">
+  <label><input type="checkbox" id="cb-font" checked /> data-font</label>
+  <label><input type="checkbox" id="cb-size" checked /> data-size</label>
+  <label><input type="checkbox" id="cb-color" checked /> data-color</label>
+  <label><input type="checkbox" id="cb-motion" checked /> data-motion</label>
+</div>
+
+<div id="demo" data-font="on" data-size="on" data-color="on" data-motion="on">
+  <div class="stage">
+    <div class="stage-inner">
+      <span class="kw" data-pos="noun" style="--kw-color:#1a6ee0"
+        ><span class="ch" style="--i:0">海</span></span
+      >が
+      <span class="kw" data-pos="noun" style="--kw-gradient:linear-gradient(135deg,#ff5b8f,#ffd15b)"
+        ><span class="ch" style="--i:0">光</span><span class="ch" style="--i:1">る</span><span class="ch" style="--i:2">波</span></span
+      >を見せながら
+      <span class="kw" data-pos="verb" data-motion="bounce"
+        ><span class="ch" style="--i:0">跳</span><span class="ch" style="--i:1">ね</span><span class="ch" style="--i:2">る</span></span
+      >。
+    </div>
+  </div>
+</div>
+
+<div class="state" id="state"></div>
+
+<script>
+  const demo = document.getElementById('demo');
+  const stateEl = document.getElementById('state');
+  const ids = ['font', 'size', 'color', 'motion'];
+  function sync() {
+    ids.forEach((k) => {
+      const on = document.getElementById('cb-' + k).checked;
+      demo.setAttribute('data-' + k, on ? 'on' : 'off');
+    });
+    stateEl.textContent = ids.map((k) => k + '=' + demo.getAttribute('data-' + k)).join(' / ');
+  }
+  ids.forEach((k) => document.getElementById('cb-' + k).addEventListener('change', sync));
+  sync();
+</script>
+</body>
+</html>

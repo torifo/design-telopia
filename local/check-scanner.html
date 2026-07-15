@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>scanner.js 動作確認</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; background: #111; color: #eee; }
+  h1 { font-size: 18px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+  th, td { border: 1px solid #444; padding: 8px; text-align: left; vertical-align: top; font-size: 13px; }
+  th { background: #222; }
+  .pass { color: #4caf50; font-weight: bold; }
+  .fail { color: #f44336; font-weight: bold; }
+  .summary { font-size: 16px; margin-top: 12px; }
+  code { white-space: pre-wrap; word-break: break-all; }
+  #stage-preview { border: 1px solid #444; padding: 16px; margin-top: 24px; font-size: 24px; }
+</style>
+</head>
+<body>
+<h1>TelopiaScanner 自己テスト</h1>
+<div id="result"></div>
+<table id="report">
+  <thead>
+    <tr><th>#</th><th>テスト名</th><th>結果</th><th>詳細</th></tr>
+  </thead>
+  <tbody id="report-body"></tbody>
+</table>
+
+<h2>プレビュー（SAMPLE_TEXT）</h2>
+<div id="stage-preview"></div>
+
+<script src="../js/dictionary.js"></script>
+<script src="../js/scanner.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var tests = [];
+
+  function test(name, fn) {
+    tests.push({ name: name, fn: fn });
+  }
+
+  function expect(actual) {
+    return {
+      toBe: function (expected) {
+        if (actual !== expected) {
+          throw new Error("expected " + JSON.stringify(expected) + " but got " + JSON.stringify(actual));
+        }
+      },
+      toContain: function (needle) {
+        if (String(actual).indexOf(needle) === -1) {
+          throw new Error("expected to contain " + JSON.stringify(needle) + " but got " + JSON.stringify(actual));
+        }
+      },
+      notToContain: function (needle) {
+        if (String(actual).indexOf(needle) !== -1) {
+          throw new Error("expected NOT to contain " + JSON.stringify(needle) + " but got " + JSON.stringify(actual));
+        }
+      },
+      toMatch: function (re) {
+        if (!re.test(actual)) {
+          throw new Error("expected to match " + re + " but got " + JSON.stringify(actual));
+        }
+      }
+    };
+  }
+
+  function countOccurrences(str, sub) {
+    var count = 0;
+    var idx = 0;
+    while (true) {
+      idx = str.indexOf(sub, idx);
+      if (idx === -1) break;
+      count += 1;
+      idx += sub.length;
+    }
+    return count;
+  }
+
+  // ---- テストケース ----
+
+  test("最長一致: 「跳ねる」は「跳ね」+「る」に分割されず単一の kw span になる", function () {
+    var html = TelopiaScanner.markup("跳ねる");
+    // kw span は1つだけ（跳ねる全体）であること
+    expect(countOccurrences(html, 'class="kw"')).toBe(1);
+    expect(html).toContain('data-motion="bounce"');
+    // 「跳ね」だけを囲う span と「る」が別テキストとして残るパターンではないこと
+    // -> kw span 内の ch は3文字（跳/ね/る）であるはず
+    expect(countOccurrences(html, 'class="ch"')).toBe(3);
+  });
+
+  test("最長一致: 「流れ」単独では活用形エントリ（drift, 2文字)が使われる", function () {
+    var html = TelopiaScanner.markup("流れ");
+    expect(countOccurrences(html, 'class="kw"')).toBe(1);
+    expect(html).toContain('data-motion="drift"');
+    expect(countOccurrences(html, 'class="ch"')).toBe(2);
+  });
+
+  test("行頭の辞書語: 「海はきれい」で先頭の「海」が kw span になる", function () {
+    var html = TelopiaScanner.markup("海はきれい");
+    expect(html).toContain('data-pos="noun"');
+    expect(html).toContain("--kw-color:#1a6ee0");
+    // 先頭が <span から始まること
+    expect(/^<span class="kw"/.test(html)).toBe(true);
+  });
+
+  test("行末の辞書語: 「きれいな海」で末尾の「海」が kw span になる", function () {
+    var html = TelopiaScanner.markup("きれいな海");
+    expect(/<\/span>$/.test(html)).toBe(true);
+    expect(html).toContain('data-pos="noun"');
+  });
+
+  test("英数混在: 「abc123海xyz」で非一致部分はプレーンテキストのまま", function () {
+    var html = TelopiaScanner.markup("abc123海xyz");
+    expect(html).toContain("abc123");
+    expect(html).toContain("xyz");
+    expect(html).toContain('class="kw"');
+    expect(countOccurrences(html, 'class="kw"')).toBe(1);
+  });
+
+  test("XSS対策: script タグを含む入力はエスケープされ実行可能なタグを含まない", function () {
+    var payload = "<" + "script>alert(1)<" + "/script>";
+    var html = TelopiaScanner.markup(payload);
+    expect(html).notToContain("<" + "script>");
+    expect(html).notToContain("<" + "/script>");
+    expect(html).toContain("&lt;script&gt;");
+    expect(html).toContain("&lt;" + "/script&gt;");
+  });
+
+  test("空入力: 空文字列は SAMPLE_TEXT にフォールバックする", function () {
+    var html = TelopiaScanner.markup("");
+    var sampleHtml = TelopiaScanner.markup(TelopiaScanner.SAMPLE_TEXT);
+    expect(html).toBe(sampleHtml);
+    expect(html).toContain('class="kw"');
+  });
+
+  test("空白のみ入力: 空白・改行のみも SAMPLE_TEXT にフォールバックする", function () {
+    var html = TelopiaScanner.markup("   \n\t  ");
+    var sampleHtml = TelopiaScanner.markup(TelopiaScanner.SAMPLE_TEXT);
+    expect(html).toBe(sampleHtml);
+  });
+
+  test("改行変換: 入力中の \\n は <br> に変換される", function () {
+    var html = TelopiaScanner.markup("一行目\n二行目");
+    expect(html).toContain("<br>");
+    expect(html).notToContain("\n");
+  });
+
+  test("color/gradient が null のプロパティは出力しない（雷: gradient null）", function () {
+    var html = TelopiaScanner.markup("雷");
+    expect(html).toContain("--kw-color:#c9a227");
+    expect(html).notToContain("--kw-gradient");
+  });
+
+  test("motion が null の名詞には data-motion 属性を付けない", function () {
+    var html = TelopiaScanner.markup("海");
+    expect(html).notToContain("data-motion");
+  });
+
+  test("動詞は data-pos=\"verb\" で color 未指定（style属性なし or --kw-color無し）", function () {
+    var html = TelopiaScanner.markup("跳ねる");
+    expect(html).toContain('data-pos="verb"');
+    expect(html).notToContain("--kw-color");
+  });
+
+  test("render(): stageEl.innerHTML に markup 結果が反映される", function () {
+    var el = document.createElement("div");
+    TelopiaScanner.render("海", el);
+    expect(el.innerHTML).toContain('class="kw"');
+    expect(el.innerHTML).toContain("--kw-color:#1a6ee0");
+  });
+
+  test("HTMLエスケープ: & < > \" ' が全て変換される", function () {
+    var html = TelopiaScanner.markup("A&B<C>D\"E'F");
+    expect(html).toContain("A&amp;B&lt;C&gt;D&quot;E&#39;F");
+  });
+
+  // ---- 実行 & レポート ----
+
+  var passCount = 0;
+  var failCount = 0;
+  var tbody = document.getElementById("report-body");
+
+  tests.forEach(function (t, i) {
+    var status, detail;
+    try {
+      t.fn();
+      status = "PASS";
+      detail = "";
+      passCount += 1;
+    } catch (e) {
+      status = "FAIL";
+      detail = e.message;
+      failCount += 1;
+    }
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td>" + (i + 1) + "</td>" +
+      "<td>" + t.name.replace(/</g, "&lt;") + "</td>" +
+      "<td class=\"" + (status === "PASS" ? "pass" : "fail") + "\">" + status + "</td>" +
+      "<td><code>" + detail.replace(/</g, "&lt;") + "</code></td>";
+    tbody.appendChild(tr);
+  });
+
+  var resultEl = document.getElementById("result");
+  var allPass = failCount === 0;
+  resultEl.innerHTML =
+    "<div class=\"summary\">" +
+    (allPass ? '<span class="pass">ALL PASS</span>' : '<span class="fail">FAILURES DETECTED</span>') +
+    " — " + passCount + " passed / " + failCount + " failed / " + tests.length + " total" +
+    "</div>";
+
+  document.title = (allPass ? "PASS" : "FAIL") + " - scanner.js 動作確認";
+
+  // プレビュー
+  TelopiaScanner.render(TelopiaScanner.SAMPLE_TEXT, document.getElementById("stage-preview"));
+})();
+</script>
+</body>
+</html>

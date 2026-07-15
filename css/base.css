@@ -1,0 +1,493 @@
+/*
+  telopia — base.css
+  デザイントークン・レイアウト骨格（フォント合成は fonts.css が担当）
+
+  設計方針:
+  - モバイルファースト（375px基準）、768px / 1280px でレイアウトを拡張
+  - html/body に overflow-x: hidden は使わない。max-width: 100% と適切な
+    改行制御によって「はみ出しを起こさない」設計そのもので対策する
+    （FEEDBACK.md「モバイルで横はみ出し」教訓）
+  - 見出し・トグルラベル等の折返し禁止箇所は white-space: nowrap と
+    fluid font-size(clamp) を必ずセットで運用する
+    （FEEDBACK.md「Safari / iPhone でヘッダーが折り返し」教訓）
+*/
+
+/* ---------------------------------------------------------------
+   1. Reset（最小限）
+--------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+h1, h2, h3, h4, p, figure, blockquote, dl, dd, ul, ol {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+img, svg, video, canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------
+   2. デザイントークン
+--------------------------------------------------------------- */
+
+:root {
+  /* --- カラー：明るい紙色の地に濃いインク。
+     キーワードの意味色（辞書由来）が全て読めるコントラストを確保し、
+     地は彩度を抑えて意味色を主役にする --- */
+  --color-bg: #faf7f0;
+  --color-bg-elevated: #f3efe4;
+  --color-panel: #ffffff;
+  --color-border: #e5dfd0;
+  --color-border-strong: #c8c0ac;
+  --color-ink: #23252c;
+  --color-ink-soft: #4c4f59;
+  --color-muted: #8b877b;
+  --color-accent: #b0781c;       /* 抑えた琥珀色。1色のみ（明地向けに濃く） */
+  --color-accent-soft: #b0781c22;
+
+  /* --- フォントスタック：fonts.css の合成フォントが後続タスクで
+     telopia-full / telopia-face / telopia-scale を定義する。
+     base.css では Noto Sans JP フォールバックのシステムスタックに留める --- */
+  --font-jp:
+    "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+    "Yu Gothic", "Meiryo", ui-sans-serif, system-ui, sans-serif;
+  --font-latin:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* --- spacing スケール（8pxベース） --- */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-7: 3rem;      /* 48px */
+  --space-8: 4rem;      /* 64px */
+  --space-9: 6rem;      /* 96px */
+
+  /* --- font-size fluid スケール（375px→1280pxで補間するclamp） --- */
+  --fs-xs:   clamp(0.875rem, 0.823rem + 0.221vw, 1rem);
+  --fs-sm:   clamp(0.9375rem, 0.886rem + 0.221vw, 1.0625rem);
+  --fs-base: clamp(1rem, 0.948rem + 0.221vw, 1.125rem);
+  --fs-lg:   clamp(1.125rem, 1.047rem + 0.332vw, 1.3125rem);
+  --fs-xl:   clamp(1.25rem, 1.146rem + 0.442vw, 1.5rem);
+  --fs-2xl:  clamp(1.5rem, 1.345rem + 0.663vw, 1.875rem);
+  --fs-3xl:  clamp(1.75rem, 1.491rem + 1.105vw, 2.375rem);
+  --fs-hero: clamp(2rem, 1.378rem + 2.652vw, 3.5rem);
+
+  /* --- レイアウト --- */
+  --container-max: 72rem;      /* 1152px */
+  --container-pad: clamp(1rem, 0.75rem + 2vw, 2.5rem);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+
+  /* --- 検証ステージ --- */
+  --stage-min-height: clamp(10rem, 8rem + 10vw, 16rem);
+}
+
+/* ---------------------------------------------------------------
+   3. 全体ベース・日本語テキストの改行制御
+--------------------------------------------------------------- */
+
+html, body {
+  width: 100%;
+  /* overflow-x: hidden は使わない。はみ出さない設計そのもので担保する */
+}
+
+body {
+  min-width: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-jp);
+  font-size: var(--fs-base);
+  line-height: 1.8;
+
+  /* 日本語本文のベースライン（Chrome限定の word-break: auto-phrase は使用しない） */
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 全ての直下ブロックが幅いっぱいに広がってもコンテナからはみ出さない */
+main, section, header, footer {
+  max-width: 100%;
+}
+
+/* ---------------------------------------------------------------
+   4. コンテナ
+--------------------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+/* ---------------------------------------------------------------
+   5. ヘッダー
+--------------------------------------------------------------- */
+
+.site-header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  min-width: 0;
+}
+
+/* ロゴ telopia は Latin なので通常書体・折返し禁止 */
+.logo {
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: var(--fs-xl);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--color-ink);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.site-header__tagline {
+  font-size: var(--fs-xs);
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------
+   6. 共通：セクション見出し（折返し禁止＋fluid clamp をセット運用）
+--------------------------------------------------------------- */
+
+.section {
+  padding-block: var(--space-8);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section:last-of-type {
+  border-bottom: none;
+}
+
+.section-title {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  white-space: nowrap;
+  margin-bottom: var(--space-2);
+}
+
+.section-lead {
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+  max-width: 40em;
+  margin-bottom: var(--space-6);
+}
+
+/* ---------------------------------------------------------------
+   7. Hero
+--------------------------------------------------------------- */
+
+.hero {
+  padding-block: var(--space-9) var(--space-8);
+}
+
+.hero-title {
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  line-height: 1.35; /* line-height < 1 によるディセンダー欠けを避ける */
+  max-width: 18em;
+  margin-bottom: var(--space-5);
+}
+
+.hero-lead {
+  font-size: var(--fs-lg);
+  color: var(--color-ink-soft);
+  max-width: 32em;
+}
+
+/* ---------------------------------------------------------------
+   8. Playground（textarea＋トグル列＋ステージ）
+--------------------------------------------------------------- */
+
+.playground-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.playground-textarea {
+  width: 100%;
+  min-height: 6rem;
+  resize: vertical;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-family: var(--font-jp);
+  font-size: var(--fs-base);
+  line-height: 1.8;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.playground-textarea::placeholder {
+  color: var(--color-muted);
+}
+
+/* トグル列 */
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.toggle:hover {
+  border-color: var(--color-border-strong);
+}
+
+.toggle input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.toggle-label {
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+/* トグルON状態（ラッパーに .is-on を付与する想定） */
+.toggle.is-on {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* ステージ（検証結果の描画先。余白広め・大きめfont-size） */
+.stage {
+  min-height: var(--stage-min-height);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-2xl);
+  line-height: 1.9;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+}
+
+.stage-inner {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------
+   9. Variations（バリエーション並置）
+--------------------------------------------------------------- */
+
+.variations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.variation-card {
+  min-width: 0; /* grid item がテキストで広がってはみ出さないための必須指定 */
+  padding: var(--space-5);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.variation-card__label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.variation-card__stage {
+  min-height: 6rem;
+  font-size: var(--fs-lg);
+  line-height: 1.8;
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+}
+
+/* 768px 未満は grid が自然に縦積みになる（auto-fit + minmax の既定動作） */
+
+/* ---------------------------------------------------------------
+   10. Notes（再現ノート表）
+--------------------------------------------------------------- */
+
+.notes-table-wrap {
+  width: 100%;
+  overflow-x: auto; /* 表だけはスクロール許容。ページ全体は横スクロールさせない */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.notes-table {
+  min-width: 32rem;
+  font-size: var(--fs-sm);
+}
+
+.notes-table th,
+.notes-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.notes-table th {
+  color: var(--color-muted);
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--color-bg-elevated);
+}
+
+.notes-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------------------------------------------------------------
+   11. フッター
+--------------------------------------------------------------- */
+
+.site-footer {
+  padding-block: var(--space-6);
+  background: var(--color-bg-elevated);
+  border-top: 1px solid var(--color-border);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.site-footer__credit {
+  font-size: var(--fs-xs);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-break: strict;
+}
+
+/* ---------------------------------------------------------------
+   12. ブレークポイント
+--------------------------------------------------------------- */
+
+@media (min-width: 768px) {
+  .playground-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .site-header__tagline {
+    display: block;
+  }
+
+  .hero {
+    padding-block: var(--space-9) var(--space-9);
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    padding-inline: var(--container-pad);
+  }
+}
+
+/* モーション低減設定はレイヤー実装（layers.css/motion.css）側で扱うが、
+   骨格段階から尊重しておく */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

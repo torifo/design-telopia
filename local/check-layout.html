@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>telopia — レイアウト骨格確認（base.css only）</title>
+<link rel="stylesheet" href="../css/base.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="#">telopia</a>
+    <span class="site-header__tagline">辞書駆動テロップ演出の検証サイトです検証サイトですダミー</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero section">
+    <div class="container">
+      <h1 class="hero-title">言葉が、跳ねる。色づく。世界がわずかに震えて意味を帯びていくダミーコピーです</h1>
+      <p class="hero-lead">日本語のテキストに漢字・ひらがな・カタカナで別々のフォントとサイズを割り当て、辞書に登録したキーワードだけに色や動きを与える検証サイトのダミー説明文です。長い一文でも横にはみ出さないことを確認します。</p>
+    </div>
+  </section>
+
+  <section class="playground section">
+    <div class="container">
+      <h2 class="section-title">Playground</h2>
+      <p class="section-lead">テキストを入力すると下のステージに即座に反映されます（骨格確認用のダミーUI、JSなし）。</p>
+
+      <div class="playground-grid">
+        <textarea class="playground-textarea" placeholder="ここにテキストを入力してください">海が光る、風が流れる、心が跳ねる、街が震える、この一文でダミーテキストの折返し確認をしています。</textarea>
+
+        <div class="toggle-row">
+          <label class="toggle is-on">
+            <input type="checkbox" checked>
+            <span class="toggle-label">字種別書体</span>
+          </label>
+          <label class="toggle is-on">
+            <input type="checkbox" checked>
+            <span class="toggle-label">字種別サイズ</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox">
+            <span class="toggle-label">意味色</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox">
+            <span class="toggle-label">意味モーション</span>
+          </label>
+        </div>
+
+        <div class="stage">
+          <div class="stage-inner">海が光る、風が流れる、心が跳ねる、街が震える、言葉が踊る、色が滲む、光が弾ける、影が伸びる。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="variations section">
+    <div class="container">
+      <h2 class="section-title">Variations</h2>
+      <p class="section-lead">同一テキストを4パターン並置して比較します（768px未満は縦積み）。</p>
+
+      <div class="variations-grid">
+        <div class="variation-card">
+          <span class="variation-card__label">A：全部ON</span>
+          <div class="variation-card__stage">海が光る、風が流れる、心が跳ねる。</div>
+        </div>
+        <div class="variation-card">
+          <span class="variation-card__label">B：字種のみ</span>
+          <div class="variation-card__stage">海が光る、風が流れる、心が跳ねる。</div>
+        </div>
+        <div class="variation-card">
+          <span class="variation-card__label">C：意味演出のみ</span>
+          <div class="variation-card__stage">海が光る、風が流れる、心が跳ねる。</div>
+        </div>
+        <div class="variation-card">
+          <span class="variation-card__label">D：通常</span>
+          <div class="variation-card__stage">海が光る、風が流れる、心が跳ねる。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes section">
+    <div class="container">
+      <h2 class="section-title">Notes</h2>
+      <p class="section-lead">辞書のnoteフィールドから自動生成される再現ノートのダミー表です。</p>
+
+      <div class="notes-table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr>
+              <th>キーワード</th>
+              <th>品詞</th>
+              <th>演出</th>
+              <th>出典メモ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>海</td>
+              <td>名詞</td>
+              <td>単色（青系グラデーション）</td>
+              <td>海の青。Adobe MVの水面表現を参照したダミーの説明文です。</td>
+            </tr>
+            <tr>
+              <td>跳ねる</td>
+              <td>動詞</td>
+              <td>bounce（上下バウンス）</td>
+              <td>クリスタMVのキャラ跳躍カットのリズムを参照したダミーの説明文です。</td>
+            </tr>
+            <tr>
+              <td>流れる</td>
+              <td>動詞</td>
+              <td>drift（横方向ドリフト）</td>
+              <td>川の流れのイメージを参照したダミーの説明文です。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="site-footer__credit">出典クレジット：本サイトはAdobe / CLIP STUDIO PAINT等のMV表現を「参照」したデザイン検証用のダミーページです。商用利用を目的としたものではありません。</p>
+    <p class="site-footer__credit">&copy; telopia — design verification page</p>
+  </div>
+</footer>
+
+</body>
+</html>

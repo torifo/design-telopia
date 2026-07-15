@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>telopia MVP スペック概要</title>
+<style>
+:root {
+  --paper: #fbfaf7; --panel: #ffffff; --line: #e4e2db; --muted: #5c6672;
+  --navy: #294066; --navy-soft: #eef1f6;
+  --ok: #276749; --ok-soft: #edf7f0;
+  --warn: #8a5a12; --warn-soft: #fff6e6;
+  --risk: #9b342a; --risk-soft: #fff0ee;
+  --note: #574a86; --note-soft: #f2eef9;
+  --ink: #1b2733;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", Meiryo, sans-serif;
+  background: var(--paper); color: var(--ink);
+  font-size: 15px; line-height: 1.9;
+  line-break: strict; word-break: normal; overflow-wrap: anywhere;
+}
+.layout { display: grid; grid-template-columns: 220px 1fr; max-width: 1080px; margin: 0 auto; gap: 32px; padding: 32px 24px; }
+/* ---- screen-only side TOC ---- */
+.side-toc { position: sticky; top: 24px; align-self: start; font-size: 13px; }
+.side-toc ol { list-style: none; }
+.side-toc a { display: block; padding: 6px 10px; color: var(--muted); text-decoration: none; border-left: 2px solid var(--line); }
+.side-toc a:hover { color: var(--navy); border-left-color: var(--navy); background: var(--navy-soft); }
+main { min-width: 0; }
+h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif; font-size: 26px; color: var(--navy); line-height: 1.5; margin-bottom: 8px; }
+.doc-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 28px; }
+section { margin-bottom: 40px; }
+h2 { font-size: 19px; color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 8px; margin-bottom: 18px; }
+h2 .sec-no { font-size: 14px; margin-right: 10px; letter-spacing: 0; }
+h3 { font-size: 15.5px; color: var(--navy); margin: 20px 0 10px; }
+p { margin-bottom: 12px; }
+ul, ol { margin: 0 0 12px 22px; }
+li { margin-bottom: 4px; }
+/* ---- print TOC (in-body, shown in print too) ---- */
+.print-toc { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px; margin-bottom: 32px; }
+.print-toc h2 { font-size: 14px; border: none; margin-bottom: 8px; padding-bottom: 0; }
+.print-toc ol { list-style: none; margin-left: 0; font-size: 13.5px; }
+.print-toc a { color: var(--navy); text-decoration: none; }
+/* ---- components ---- */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; margin-bottom: 14px; }
+.callout { border-left: 4px solid var(--navy); background: var(--navy-soft); border-radius: 4px; padding: 12px 16px; margin-bottom: 14px; }
+.callout.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.risk { border-left-color: var(--risk); background: var(--risk-soft); }
+.callout.note { border-left-color: var(--note); background: var(--note-soft); }
+.label { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 3px; margin-right: 8px; vertical-align: 1px; }
+.label.ok { color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok); }
+.label.warn { color: var(--warn); background: var(--warn-soft); border: 1px solid var(--warn); }
+.label.risk { color: var(--risk); background: var(--risk-soft); border: 1px solid var(--risk); }
+.label.note { color: var(--note); background: var(--note-soft); border: 1px solid var(--note); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13.5px; background: var(--panel); }
+th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: var(--navy-soft); color: var(--navy); font-size: 12.5px; }
+.reco { border: 2px solid var(--ok); border-radius: 6px; background: var(--ok-soft); padding: 16px 20px; margin-bottom: 14px; }
+/* ---- charts (PDF-safe: CSS bars / stat tiles / inline SVG only. NO <canvas>, NO chart JS) ---- */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+.stat .stat-val { font-size: 24px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+.stat .stat-label { font-size: 12px; color: var(--muted); }
+.stat .stat-delta { font-size: 12px; font-weight: 700; }
+.stat .stat-delta.up { color: var(--ok); }
+.stat .stat-delta.down { color: var(--risk); }
+.chart { margin-bottom: 14px; }
+.bar { display: grid; grid-template-columns: 9em 1fr 4.5em; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; }
+.bar-label { color: var(--ink); text-align: right; }
+.bar-track { background: var(--navy-soft); border-radius: 3px; height: 14px; }
+.bar-fill { background: var(--navy); border-radius: 3px; height: 14px; }
+.bar-fill.ok { background: var(--ok); }
+.bar-fill.warn { background: var(--warn); }
+.bar-fill.risk { background: var(--risk); }
+.bar-val { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.linechart { width: 100%; height: auto; margin-bottom: 4px; }
+.footnote { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+/* ---- print ---- */
+@media print {
+  body { background: #ffffff; font-size: 12.5px; }
+  .chart, .stat-row { break-inside: avoid; }
+  .bar-fill, .bar-track, .stat { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .layout { display: block; max-width: none; padding: 0; }
+  .side-toc { display: none; }
+  .print-toc { display: block; }
+  section, table, .card, .callout, .reco { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="side-toc" aria-label="目次">
+<ol>
+<li><a href="#sec-01">01 概要と結論</a></li>
+<li><a href="#sec-02">02 要件サマリ</a></li>
+<li><a href="#sec-03">03 技術設計の核</a></li>
+<li><a href="#sec-04">04 ページ構成と比較UI</a></li>
+<li><a href="#sec-05">05 実装計画（Wave）</a></li>
+<li><a href="#sec-06">06 リスクと既知の制約</a></li>
+</ol>
+</nav>
+
+<main>
+<h1>telopia MVP スペック概要</h1>
+<p class="doc-meta">2026-07-12 / telopia MVP / 技術検証スペックの可視化（requirements.md・design.md・tasks.md 要約）</p>
+
+<div class="print-toc">
+<h2>目次</h2>
+<ol>
+<li><a href="#sec-01">01 概要と結論</a></li>
+<li><a href="#sec-02">02 要件サマリ</a></li>
+<li><a href="#sec-03">03 技術設計の核</a></li>
+<li><a href="#sec-04">04 ページ構成と比較UI</a></li>
+<li><a href="#sec-05">05 実装計画（Wave）</a></li>
+<li><a href="#sec-06">06 リスクと既知の制約</a></li>
+</ol>
+</div>
+
+<section id="sec-01">
+<h2><span class="sec-no">01</span>概要と結論</h2>
+<p>telopia は、MVや既存プロダクトサイト（Adobe・CLIP STUDIO PAINT 等）の映像的なテロップ表現を、CSS/JSでどこまで再現できるかを比較検証するデザインサイトである。</p>
+<p>日本語の字種ごとに書体とサイズを変え（漢字＝大きくカクカク太め、ひらがな＝小さく丸ゴシック、カタカナ＝明朝風）、辞書登録したキーワードにだけ単語の意味に応じた色と動きを与える（名詞→その名詞の色、動詞→その動詞の動き）。</p>
+<p>参考元は映像・グラフィックとして作られておりCSSから流用できる情報が存在しないため、「模倣・再現の手法自体」が本サイトの検証テーマとなる。</p>
+<div class="reco"><span class="label ok">方針</span>静的HTML/CSS/vanilla JS（ビルドなし）で構築し、unicode-range合成フォント・辞書駆動スキャナ・data属性カスケード制御の3本柱で実現する。実装は8タスク・4Waveで進行する。</div>
+</section>
+
+<section id="sec-02">
+<h2><span class="sec-no">02</span>要件サマリ</h2>
+<p>ユーザーストーリー5件と機能要件7件で構成する。比較検証UIはレイヤー単位のON/OFF切替と複数バリエーション並置のハイブリッド方式とする。</p>
+<table>
+<thead><tr><th>ID</th><th>要件</th><th>優先度</th></tr></thead>
+<tbody>
+<tr><td>US-001 / FR-001</td><td>字種別タイポグラフィ（漢字大カクカク・ひらがな小丸ゴ・カタカナ明朝）をマークアップなしで全テキストに適用</td><td>P0</td></tr>
+<tr><td>US-002 / FR-002〜004</td><td>辞書登録キーワードのみ意味駆動演出（名詞→色、動詞→モーション）。未登録語は装飾しない</td><td>P0</td></tr>
+<tr><td>US-003 / FR-005〜006</td><td>4レイヤー（書体・サイズ・色・モーション）の独立トグル＋同一文章の4パターン並置</td><td>P0/P1</td></tr>
+<tr><td>US-004</td><td>検証テキストの自由入力・即時プレビュー（空入力はサンプル文へフォールバック）</td><td>P0</td></tr>
+<tr><td>US-005 / FR-007</td><td>再現ノート：参考元の表現と再現技法の対応を注記として表示</td><td>P2</td></tr>
+</tbody>
+</table>
+<div class="callout note"><span class="label note">NFR</span>3ブラウザ互換（Chrome/Safari/Firefox）、prefers-reduced-motion 尊重、実テキスト維持（canvas化しない）、再描画100ms以内、CJK空白・改行混入なし。</div>
+</section>
+
+<section id="sec-03">
+<h2><span class="sec-no">03</span>技術設計の核</h2>
+<h3>3-1. unicode-range 合成フォント</h3>
+<p>@font-face の unicode-range で字種ごとに別Webフォントを割り当て、size-adjust で字種サイズ差を実現する。spanラップ不要で全テキストに一括適用でき、テキスト差し替えと自然に両立する。</p>
+<table>
+<thead><tr><th>字種</th><th>フォント</th><th>size-adjust</th><th>狙い</th></tr></thead>
+<tbody>
+<tr><td>漢字（＋々）</td><td>Dela Gothic One</td><td>130%</td><td>カクカク・極太・メリハリ</td></tr>
+<tr><td>ひらがな</td><td>Zen Maru Gothic 700</td><td>70%</td><td>丸っこい・柔らかい・小さめ</td></tr>
+<tr><td>カタカナ</td><td>Shippori Mincho 600</td><td>100%</td><td>明朝の鋭さ・トメハネ</td></tr>
+<tr><td>約物・英数</td><td>Zen Maru Gothic</td><td>—</td><td>地の文になじませる</td></tr>
+</tbody>
+</table>
+<p>合成ファミリーを4種（telopia-full / telopia-face / telopia-scale / base）定義し、「書体」「サイズ」レイヤーの独立トグルを font-family 切替だけで表現する。</p>
+<h3>3-2. 辞書駆動スキャナ</h3>
+<p>単語→品詞・色・モーション・出典メモを保持するJS辞書を単一ファイルで管理し、テキストノードを最長一致でスキャンしてキーワードのみspanラップする。</p>
+<p>キーワード内はさらに1文字spanに分解し、語頭からの伝播stagger（60ms刻み）でモーションを適用する。一様タイミングは使わない。</p>
+<h3>3-3. data属性カスケード制御</h3>
+<p>4演出レイヤーのON/OFFはラッパー要素のdata属性切替のみで実現し、再スキャンなしで即時反映する。JS側の状態を最小化しCSSカスケードに寄せる。</p>
+</section>
+
+<section id="sec-04">
+<h2><span class="sec-no">04</span>ページ構成と比較UI</h2>
+<table>
+<thead><tr><th>セクション</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td>① Hero</td><td>日本語コピーをフル演出で表示（デモ兼用）。Latin文字には字種演出が効かないため telopia はロゴ扱い</td></tr>
+<tr><td>② Playground</td><td>textarea＋4トグルの検証ダッシュボード。入力は即時に再スキャン・プレビュー</td></tr>
+<tr><td>③ Variations</td><td>同一文章を4パターン並置：A 全部ON／B 字種のみ／C 意味演出のみ／D 通常。②とテキスト同期</td></tr>
+<tr><td>④ Notes</td><td>再現ノート：辞書の出典メモから自動生成する表＋技法解説（合成フォント・size-adjust・伝播stagger）</td></tr>
+<tr><td>⑤ Footer</td><td>Adobe / CLIP STUDIO PAINT 等のMV表現を参照した旨のクレジット</td></tr>
+</tbody>
+</table>
+<p>並置グリッドは768px未満で縦積みに切り替え、モバイル（375px）での横はみ出しを禁止する。</p>
+</section>
+
+<section id="sec-05">
+<h2><span class="sec-no">05</span>実装計画（Wave）</h2>
+<div class="stat-row">
+<div class="stat"><div class="stat-val">8</div><div class="stat-label">総タスク数</div></div>
+<div class="stat"><div class="stat-val">4</div><div class="stat-label">Wave数</div></div>
+<div class="stat"><div class="stat-val">4</div><div class="stat-label">Wave 1 並列タスク</div></div>
+</div>
+<table>
+<thead><tr><th>Wave</th><th>タスク</th><th>依存</th></tr></thead>
+<tbody>
+<tr><td>Wave 1（並列）</td><td>1.1 fonts.css 合成フォント生成／1.2 dictionary.js 初期辞書／1.3 motion.css 8モーション／1.4 base.css レイアウト骨格</td><td>なし</td></tr>
+<tr><td>Wave 2</td><td>2.1 scanner.js スキャンエンジン／2.2 layers.css レイヤーゲート</td><td>1.2／1.1・1.3</td></tr>
+<tr><td>Wave 3</td><td>3.1 index.html＋main.js ページ組み立てと配線</td><td>2.1・2.2・1.4</td></tr>
+<tr><td>Wave 4</td><td>4.1 cross-browser・レスポンシブ・a11y検証／4.2 再現ノート仕上げ＋size-adjust視覚調整</td><td>3.1／4.1</td></tr>
+</tbody>
+</table>
+<p>各タスクは1コミット相当の粒度で、単体の完了条件（最小HTMLでの目視確認・コンソール確認）を持つ。</p>
+</section>
+
+<section id="sec-06">
+<h2><span class="sec-no">06</span>リスクと既知の制約</h2>
+<div class="callout warn"><span class="label warn">注意</span>日本語Google Fontsはスライス配信（1書体約100〜120ブロック）のため、各スライスのunicode-rangeと字種rangeの積集合変換が必要。一度きりの生成スクリプトで fonts.css を作り、ランタイムは静的CSSを維持する。</div>
+<div class="callout warn"><span class="label warn">注意</span>グラデーション文字は background-clip: text＋透明文字で描画するため、色レイヤーOFF時は background-image と文字色の両方をセットで復帰しないと文字が消える。</div>
+<table>
+<thead><tr><th>制約</th><th>扱い</th></tr></thead>
+<tbody>
+<tr><td>size-adjust は Safari 17+ 対応</td><td>非対応環境ではサイズ差なしに劣化（書体差は維持）。許容とする</td></tr>
+<tr><td>辞書一致は表層形のみ（「跳ねる」は「跳ねた」に効かない）</td><td>必要な活用形を別エントリ登録。MVPでは形態素解析を導入しない</td></tr>
+<tr><td>長音「ー」はカタカナレンジ所属</td><td>ひらがな語中でも明朝で描画される。既知の癖として再現ノートに記録</td></tr>
+<tr><td>Safariでの見出し折り返し・モバイル横はみ出し</td><td>過去スタディのFEEDBACK教訓を反映し、nowrap＋clamp検証と max-width 管理を実装時に必須化</td></tr>
+</tbody>
+</table>
+<p class="footnote">出典：telopia/specs/mvp/ の requirements.md・design.md・tasks.md（2026-07-12 時点）。参考元表現：Adobe / CLIP STUDIO PAINT 等のMV・プロダクトサイト。</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>

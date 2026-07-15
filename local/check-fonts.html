@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>telopia fonts.css 目視確認</title>
+<link rel="stylesheet" href="../css/fonts.css?v=20260713b">
+<style>
+:root { --bg:#14151a; --ink:#f2f0ea; --muted:#8b93a1; --accent:#e0a458; --line:#2a2c34;
+  --c-kanji:#ff6b5e; --c-hira:#5ad07a; --c-kata:#6aa8ff; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--ink); font-family:'Noto Sans JP',-apple-system,'Hiragino Kaku Gothic ProN',sans-serif; padding:40px clamp(16px,4vw,64px); line-height:1.9; line-break:strict; word-break:normal; overflow-wrap:anywhere; }
+h1 { font-size:22px; margin-bottom:6px; }
+.doc-note { color:var(--muted); font-size:13.5px; max-width:60em; margin-bottom:10px; }
+.legend { display:flex; flex-wrap:wrap; gap:16px; font-size:13px; margin:14px 0 34px; }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.dot.k { background:var(--c-kanji); } .dot.h { background:var(--c-hira); } .dot.t { background:var(--c-kata); }
+.spec { border-top:1px solid var(--line); padding:26px 0 30px; }
+.spec-label { color:var(--accent); font-size:14px; font-weight:700; letter-spacing:.04em; }
+.spec-what { color:var(--muted); font-size:13.5px; max-width:60em; margin:4px 0 14px; }
+.sample { font-size:clamp(26px,4.5vw,44px); line-height:1.7; }
+.f-base  { font-family:'Noto Sans JP',sans-serif; }
+.f-full  { font-family:'telopia-full','Noto Sans JP',sans-serif; }
+.f-face  { font-family:'telopia-face','Noto Sans JP',sans-serif; }
+.f-scale { font-family:'telopia-scale','Noto Sans JP',sans-serif; }
+.k { color:var(--c-kanji); } .h { color:var(--c-hira); } .t { color:var(--c-kata); }
+.mono-row { display:flex; gap:0.4em; align-items:baseline; flex-wrap:wrap; font-size:clamp(40px,8vw,84px); line-height:1.4; }
+.mono-row .cap { font-size:13px; color:var(--muted); align-self:center; margin-right:0.5em; white-space:nowrap; }
+.pair { display:grid; gap:2px; margin-top:10px; }
+table.ref { border-collapse:collapse; font-size:13px; margin-top:18px; }
+table.ref th, table.ref td { border:1px solid var(--line); padding:6px 12px; text-align:left; }
+table.ref th { color:var(--muted); font-weight:400; }
+.warn { background:#2a1f16; border-left:4px solid var(--accent); padding:10px 14px; font-size:13.5px; margin:0 0 26px; max-width:60em; }
+</style>
+</head>
+<body>
+<h1>telopia fonts.css 目視確認</h1>
+<p class="doc-note">同一の文「新しいデザインを、ミライへ跳ねるコトバで検証する。」を4パターンで表示する。文字ごとに色を付けているのは<strong>説明のため</strong>（色分け＝字種。本番の意味色とは無関係）。</p>
+<div class="warn">見た目が全行同じ（明朝っぽい細い字）になる場合は<strong>古いCSSのキャッシュ</strong>を見ている。⌘+Shift+R でハードリロードすること。</div>
+<div class="legend">
+<span><span class="dot k"></span>赤 = 漢字（Dela Gothic One：極太・カクカク）</span>
+<span><span class="dot h"></span>緑 = ひらがな（Zen Maru Gothic：丸ゴシック）</span>
+<span><span class="dot t"></span>青 = カタカナ（Shippori Mincho：明朝・トメハネ）</span>
+</div>
+
+<div class="spec">
+<p class="spec-label">0. base — Noto Sans JP（通常表示・比較の基準）</p>
+<p class="spec-what">全字種が同じ書体・同じ大きさ。ここからの差分を下の3行で見る。</p>
+<p class="sample f-base"><span class="k">新</span><span class="h">しい</span><span class="t">デザイン</span><span class="h">を、</span><span class="t">ミライ</span><span class="h">へ</span><span class="k">跳</span><span class="h">ねる</span><span class="t">コトバ</span><span class="h">で</span><span class="k">検証</span><span class="h">する。</span></p>
+</div>
+
+<div class="spec">
+<p class="spec-label">1. telopia-full — 字種別書体 + size-adjust（漢字130% / ひらがな70% / カタカナ100%）＝ 全部入り</p>
+<p class="spec-what">見るポイント：①赤い漢字（新・跳・検証）が<strong>行の中で一回り大きく・極太のカクカク</strong>になっているか ②緑のひらがな（しい・ねる・する）が<strong>漢字の半分近いサイズの丸い字</strong>になっているか ③青いカタカナ（デザイン・ミライ・コトバ）が<strong>線の先にトメハネのある明朝</strong>か。漢字とひらがなの大小差は約1.85倍あるので、効いていれば見間違えようがない。</p>
+<p class="sample f-full"><span class="k">新</span><span class="h">しい</span><span class="t">デザイン</span><span class="h">を、</span><span class="t">ミライ</span><span class="h">へ</span><span class="k">跳</span><span class="h">ねる</span><span class="t">コトバ</span><span class="h">で</span><span class="k">検証</span><span class="h">する。</span></p>
+</div>
+
+<div class="spec">
+<p class="spec-label">2. telopia-face — 字種別書体のみ（サイズ差なし）</p>
+<p class="spec-what">見るポイント：書体は1と同じ3種混在のまま、<strong>大きさだけが全字種そろって同じ</strong>になる。1と見比べると「サイズ差」単体の効果が分かる（＝比較レイヤーの片方だけONにした状態）。</p>
+<p class="sample f-face"><span class="k">新</span><span class="h">しい</span><span class="t">デザイン</span><span class="h">を、</span><span class="t">ミライ</span><span class="h">へ</span><span class="k">跳</span><span class="h">ねる</span><span class="t">コトバ</span><span class="h">で</span><span class="k">検証</span><span class="h">する。</span></p>
+</div>
+
+<div class="spec">
+<p class="spec-label">3. telopia-scale — サイズ差のみ（書体は全部 Noto Sans JP）</p>
+<p class="spec-what">見るポイント：書体は基準0と同じゴシック1種のまま、<strong>漢字だけ大きく・ひらがなだけ小さく</strong>なる。0と見比べると「字種サイズ差」単体の効果が分かる。</p>
+<p class="sample f-scale"><span class="k">新</span><span class="h">しい</span><span class="t">デザイン</span><span class="h">を、</span><span class="t">ミライ</span><span class="h">へ</span><span class="k">跳</span><span class="h">ねる</span><span class="t">コトバ</span><span class="h">で</span><span class="k">検証</span><span class="h">する。</span></p>
+</div>
+
+<div class="spec">
+<p class="spec-label">同一文字での直接比較</p>
+<p class="spec-what">上：基準（Noto Sans JP）／下：telopia-full。同じ文字を縦に並べているので、字形とサイズの差がそのまま見える。「様」と「さ」の大小差、「サ」の明朝化に注目。</p>
+<div class="pair">
+<div class="mono-row f-base"><span class="cap">base</span><span class="k">様</span><span class="h">さ</span><span class="t">サ</span><span class="k">語</span><span class="h">ご</span><span class="t">ゴ</span></div>
+<div class="mono-row f-full"><span class="cap">full</span><span class="k">様</span><span class="h">さ</span><span class="t">サ</span><span class="k">語</span><span class="h">ご</span><span class="t">ゴ</span></div>
+</div>
+</div>
+
+<div class="spec">
+<p class="spec-label">割当ての早見表</p>
+<table class="ref">
+<thead><tr><th>字種</th><th>書体</th><th>size-adjust</th><th>狙い（見た目の言葉）</th></tr></thead>
+<tbody>
+<tr><td>漢字（＋々）</td><td>Dela Gothic One</td><td>130%</td><td>極太でカクカク。行の中で「壁」のように立つ</td></tr>
+<tr><td>ひらがな</td><td>Zen Maru Gothic 700</td><td>70%</td><td>丸くて小さい。漢字の間を「ころころ」つなぐ</td></tr>
+<tr><td>カタカナ</td><td>Shippori Mincho 600</td><td>100%</td><td>明朝のトメハネ。外来語だけ「凛」とさせる</td></tr>
+<tr><td>約物・英数</td><td>Zen Maru Gothic</td><td>—</td><td>地の文になじませる</td></tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

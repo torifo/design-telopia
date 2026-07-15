@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>telopia — 字種別タイポと意味駆動テロップの検証</title>
+  <meta name="description" content="MVや製品サイトの映像的テロップ表現を、字種別書体・size-adjust・辞書駆動スキャナ・data属性カスケードでどこまでCSS/JSに再現できるか検証するデザインサイト。">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/motion.css">
+
+  <style>
+    /*
+      index.html 固有のグルーCSSのみ。完成済みCSS（base/layers/motion/fonts）は変更しない。
+      layers.css の font-family ゲートは子孫 .stage を対象にするため、
+      Playground 以外の描画先（Hero見出し・Variationカード）にも同じゲートを拡張する。
+      色・モーションは .kw / .kw .ch を対象にしており data属性ラッパー配下で自動的に効くため拡張不要。
+    */
+    [data-font="on"][data-size="on"] .hero-title,
+    [data-font="on"][data-size="on"] .variation-card__stage {
+      font-family: "telopia-full", "Noto Sans JP", sans-serif;
+    }
+    [data-font="on"][data-size="off"] .hero-title,
+    [data-font="on"][data-size="off"] .variation-card__stage {
+      font-family: "telopia-face", "Noto Sans JP", sans-serif;
+    }
+    [data-font="off"][data-size="on"] .hero-title,
+    [data-font="off"][data-size="on"] .variation-card__stage {
+      font-family: "telopia-scale", "Noto Sans JP", sans-serif;
+    }
+
+    /* Hero の演出ラッパーは見出しのブロック性を保つ */
+    .hero-demo { display: block; }
+
+    /* Notes: 色・動きセルのスウォッチ表示 */
+    .note-swatch {
+      display: inline-block;
+      width: 0.9em;
+      height: 0.9em;
+      border-radius: 999px;
+      vertical-align: -0.1em;
+      margin-inline-end: 0.4em;
+      border: 1px solid var(--color-border-strong);
+    }
+    .note-effect {
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--color-ink-soft);
+    }
+    .note-pos {
+      display: inline-block;
+      padding: 0.05em 0.55em;
+      border-radius: 999px;
+      font-size: 0.8em;
+      border: 1px solid var(--color-border-strong);
+      color: var(--color-ink-soft);
+      white-space: nowrap;
+    }
+
+    /* 技法解説の3項目 */
+    .technique-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+    }
+    .technique-card {
+      padding: var(--space-5);
+      background: var(--color-panel);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+    .technique-card h3 {
+      font-size: var(--fs-base);
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .technique-card code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      color: var(--color-accent);
+    }
+    .technique-card p {
+      font-size: var(--fs-sm);
+      color: var(--color-ink-soft);
+    }
+
+    /* Variation カードの説明キャプション */
+    .variation-card__desc {
+      font-size: var(--fs-xs);
+      color: var(--color-muted);
+    }
+
+    /* 辞書チップ：Playgroundで「何が反応するか」を見せる */
+    .dict-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--fs-xs);
+    }
+    .dict-chips__label {
+      color: var(--color-muted);
+      white-space: nowrap;
+      margin-inline-end: var(--space-1);
+    }
+    .dict-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
+      padding: 0.15em 0.7em;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-panel);
+      color: var(--color-ink-soft);
+      white-space: nowrap;
+      cursor: pointer;
+      font-size: 1em;
+      line-height: 1.7;
+    }
+    .dict-chip:hover {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+    .dict-chip__swatch {
+      width: 0.7em;
+      height: 0.7em;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-strong);
+    }
+    .dict-chip__motion {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: var(--color-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="#top">telopia</a>
+      <span class="site-header__tagline">字種で組み、辞書で染める。映像テロップのCSS/JS再現ラボ</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ① Hero：日本語コピーが主役。フル演出（data-*全on） -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-demo" data-font="on" data-size="on" data-color="on" data-motion="on">
+          <h1 class="hero-title" id="hero-stage" lang="ja"></h1>
+        </div>
+        <p class="hero-lead" lang="ja">漢字は大きくカクカクと、ひらがなは小さく丸く、カタカナは明朝の鋭さで。辞書に載った言葉だけが意味の色をまとい、動詞は文字ごとに動きだす。すべては実テキストのまま、選択もコピーもできる。</p>
+      </div>
+    </section>
+
+    <!-- ② Playground：textarea＋4トグル＋メインステージ -->
+    <section class="section" id="playground">
+      <div class="container">
+        <h2 class="section-title">Playground</h2>
+        <p class="section-lead" lang="ja">好きな文章を入力すると即座にスキャンして演出します。4つのレイヤーは独立にON/OFFでき、ページ再読込なしで反映します（空欄のときはサンプル文を表示）。</p>
+
+        <div class="playground-grid">
+          <textarea
+            class="playground-textarea"
+            id="pg-input"
+            lang="ja"
+            spellcheck="false"
+            placeholder="ここに文章を入力（例：炎が跳ねて、海が光る。ユメはカタチになる。）"></textarea>
+
+          <div class="toggle-row" id="pg-toggles" role="group" aria-label="演出レイヤーの切替">
+            <label class="toggle is-on" data-layer="font">
+              <input type="checkbox" checked>
+              <span class="toggle-label">字種別書体</span>
+            </label>
+            <label class="toggle is-on" data-layer="size">
+              <input type="checkbox" checked>
+              <span class="toggle-label">字種別サイズ</span>
+            </label>
+            <label class="toggle is-on" data-layer="color">
+              <input type="checkbox" checked>
+              <span class="toggle-label">意味色</span>
+            </label>
+            <label class="toggle is-on" data-layer="motion">
+              <input type="checkbox" checked>
+              <span class="toggle-label">意味モーション</span>
+            </label>
+          </div>
+
+          <div class="dict-chips" id="pg-chips" lang="ja">
+            <span class="dict-chips__label">反応する言葉（クリックで挿入）：</span>
+          </div>
+
+          <div class="stage-wrapper" id="pg-wrapper"
+               data-font="on" data-size="on" data-color="on" data-motion="on">
+            <div class="stage">
+              <div class="stage-inner" id="pg-stage" lang="ja"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ Variations：同一テキストを4パターン並置 -->
+    <section class="section" id="variations">
+      <div class="container">
+        <h2 class="section-title">Variations</h2>
+        <p class="section-lead" lang="ja">Playground と同じ文章を4つの組み合わせで並べ、レイヤーの効き方を横並びで比較します（768px未満では縦積み）。</p>
+
+        <div class="variations-grid" id="variations-grid">
+          <div class="variation-card" data-font="on" data-size="on" data-color="on" data-motion="on">
+            <span class="variation-card__label">A — 全部ON</span>
+            <span class="variation-card__desc" lang="ja">書体＋サイズ＋意味色＋モーション</span>
+            <div class="variation-card__stage" lang="ja"></div>
+          </div>
+          <div class="variation-card" data-font="on" data-size="on" data-color="off" data-motion="off">
+            <span class="variation-card__label">B — 字種のみ</span>
+            <span class="variation-card__desc" lang="ja">書体＋サイズ（意味演出なし）</span>
+            <div class="variation-card__stage" lang="ja"></div>
+          </div>
+          <div class="variation-card" data-font="off" data-size="off" data-color="on" data-motion="on">
+            <span class="variation-card__label">C — 意味演出のみ</span>
+            <span class="variation-card__desc" lang="ja">意味色＋モーション（字種は通常）</span>
+            <div class="variation-card__stage" lang="ja"></div>
+          </div>
+          <div class="variation-card" data-font="off" data-size="off" data-color="off" data-motion="off">
+            <span class="variation-card__label">D — 通常</span>
+            <span class="variation-card__desc" lang="ja">全レイヤーOFFの素の表示</span>
+            <div class="variation-card__stage" lang="ja"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ Notes：辞書noteから自動生成する表＋技法解説 -->
+    <section class="section" id="notes">
+      <div class="container">
+        <h2 class="section-title">再現ノート</h2>
+        <p class="section-lead" lang="ja">参考元は映像・グラフィックとして作られた表現で、CSSに流用できる元データは存在しません。だからこそ「どの表現を、どの技法で模倣したか」を記録として残します。まず辞書エントリ（演出の唯一の定義箇所）から自動生成した対応表です。</p>
+
+        <div class="notes-table-wrap">
+          <table class="notes-table">
+            <thead>
+              <tr>
+                <th scope="col">単語</th>
+                <th scope="col">品詞</th>
+                <th scope="col">色・動き</th>
+                <th scope="col">由来メモ</th>
+              </tr>
+            </thead>
+            <tbody id="notes-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="technique-list">
+          <div class="technique-card">
+            <h3>unicode-range 合成フォント</h3>
+            <p lang="ja">元のMVは字種ごとに書体を描き分けていますが、Web側にその割当情報はありません。そこで <code>@font-face</code> の <code>unicode-range</code> で漢字・ひらがな・カタカナに別々のWebフォントを割り当て、1つの合成ファミリーとして束ねました。spanで包まずとも、全テキストに字種別の書体が一括で効きます。</p>
+          </div>
+          <div class="technique-card">
+            <h3>size-adjust による字種サイズ差</h3>
+            <p lang="ja">映像では漢字が大きくひらがなが小さいリズムが作られますが、これもCSSには残りません。各 <code>@font-face</code> に <code>size-adjust</code>（漢字130% / カタカナ100% / ひらがな70%）を付け、マークアップなしで「漢字大・かな小」のコントラストを再現しました。テキストを差し替えても比率は保たれます。</p>
+          </div>
+          <div class="technique-card">
+            <h3>語頭からの伝播 stagger</h3>
+            <p lang="ja">キネティックタイポの「文字が順に動きだす」感覚は、フレーム単位の演出で作られ数値は公開されていません。スキャナが辞書語を1文字 <code>span</code> に分解し、<code>animation-delay: calc(var(--i) * 60ms)</code> で語頭から遅延を伝播させて模倣しています。一様タイミングではなく起点からの波及にすることで、映像的なうねりを出しました。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ⑤ Footer：出典・フォントクレジット -->
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p class="site-footer__credit" lang="ja">本サイトは、Adobe や CLIP STUDIO PAINT 等のMV・製品サイトで用いられる映像的なテロップ表現を「参照」し、CSS/JSでの再現可能性を検証する非商用の学習用サイトです。特定の企業・製品との提携や公式な関係はありません。</p>
+      <p class="site-footer__credit" lang="ja">フォント：Dela Gothic One（漢字）／ Zen Maru Gothic（ひらがな・約物）／ Shippori Mincho（カタカナ）／ Noto Sans JP（通常表示）— いずれも Google Fonts の無償書体。</p>
+      <p class="site-footer__credit">telopia — a typography &amp; kinetic-telop reproduction lab.</p>
+    </div>
+  </footer>
+
+  <!-- classic script（ES modules不使用）。読み込み順：辞書 → スキャナ → 組み立て -->
+  <script src="js/dictionary.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
