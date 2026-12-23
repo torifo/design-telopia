@@ -85,3 +85,11 @@ python3 -m http.server 8000
 ## 参照
 
 Adobe / CLIP STUDIO PAINT 等のMV・プロダクトサイトのテロップ表現を「参照」した検証・学習目的の作品。フォントは Google Fonts（Dela Gothic One / Zen Maru Gothic / Shippori Mincho / Noto Sans JP、いずれも SIL Open Font License）。
+
+## ライセンス
+
+© 2026 torifo. All rights reserved.
+
+無断での利用・改変・再配布はできません。
+
+フォントは SIL Open Font License に従います。

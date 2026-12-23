@@ -85,3 +85,11 @@ python3 -m http.server 8000
 ## Reference
 
 A study/learning piece that *references* telop styling from MVs and product sites (Adobe, CLIP STUDIO PAINT, etc.). Fonts are from Google Fonts (Dela Gothic One / Zen Maru Gothic / Shippori Mincho / Noto Sans JP, all under the SIL Open Font License).
+
+## License
+
+© 2026 torifo. All rights reserved.
+
+No part of this project may be used, modified, or redistributed without permission.
+
+Fonts are licensed under the SIL Open Font License.
